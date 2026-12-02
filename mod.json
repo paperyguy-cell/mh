@@ -1,0 +1,13 @@
+{
+	"geode": "6.0.0",
+	"gd": {
+		"win": "2.2091",
+		"mac": "2.2091",
+		"android": "2.2091"
+	},
+	"id": "yourname.mh-overlay",
+	"name": "MH Overlay",
+	"version": "v0.2.0",
+	"developer": "yourname",
+	"description": "Multi-window utility overlay with Safe Mode, cheat indicator, hitboxes, HUD labels, creator tools and a replay bot."
+}

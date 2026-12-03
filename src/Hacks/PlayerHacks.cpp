@@ -15,7 +15,7 @@ class $modify(MHPlayerHacks, PlayLayer) {
         float cpTimer = 0.f, lastCpX = 0.f, clickTimer = 0.f;
         bool clickDown = false, practiceDone = false;
         std::vector<StartPosObject*> sp;
-        int spIdx = 0; // 0 = no StartPos, 1..N = selected StartPos
+        int spIdx = 0; // 0 = none chosen yet, 1..N = selected StartPos
     };
 
     void killPlayer() {
@@ -115,9 +115,9 @@ class $modify(MHPlayerHacks, PlayLayer) {
     void cycleStartPos(int dir) {
         auto& sp = m_fields->sp;
         if (sp.empty()) return;
-        int n = static_cast<int>(sp.size()) + 1;
-        m_fields->spIdx = ((m_fields->spIdx + dir) % n + n) % n;
-        this->setStartPosObject(m_fields->spIdx == 0 ? nullptr : sp[static_cast<size_t>(m_fields->spIdx - 1)]);
+        int n = static_cast<int>(sp.size());
+        m_fields->spIdx = (((m_fields->spIdx - 1 + dir) % n) + n) % n + 1; // cycles 1..N
+        this->switchToStartPosObject(sp[static_cast<size_t>(m_fields->spIdx - 1)]);
         this->resetLevel();
     }
 

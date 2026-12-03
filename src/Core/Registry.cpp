@@ -169,19 +169,20 @@ void Registry::build() {
     add(W::Creator, "scale_snap", "Scale Snap Bypass", C::None, "Remove scale snapping limits.");
     add(W::Creator, "playtest_zoom", "Playtest Zoom Bypass", C::None, "Zoom freely during playtest.");
     add(W::Creator, "editor_ext", "Editor Extension", C::None, "Extend the editor boundaries.");
-    add(W::Creator, "hide_editor_ui", "Hide Editor UI", C::None, "Hotkey to hide the editor UI.");
+    add(W::Creator, "hide_editor_ui", "Hide Editor UI", C::None, "Hide the editor interface for clean playtests and screenshots.", {optK("toggle", "Toggle key", ImGuiKey_F8)});
     add(W::Creator, "hide_preview_line", "Hide Preview Line", C::None, "Hide the grid preview line.");
 
     // ===== Replay & Recorder ======================================================================
-    add(W::Replay, "replay_record", "Record Macro", C::Cosmetic, "Record inputs and player state every physics tick.", {optC("format", "Save format", 0, {".gdr", ".json"})});
-    add(W::Replay, "replay_play", "Play Macro", C::Gameplay, "Play back the loaded macro.", {optF("speed", "Playback speed", 1.f, 0.1f, 2.f, "%.2fx")});
+    add(W::Replay, "replay_record", "Record Macro", C::Cosmetic, "Record inputs and per-tick player position (used by Ghost Race). Practice-mode checkpoints trim the recording.", {optC("format", "Save format", 0, {".json"})});
+    add(W::Replay, "replay_play", "Play Macro", C::Gameplay, "Play back the loaded macro. Your own clicks are ignored while it plays.");
     add(W::Replay, "replay_append", "Append From Checkpoint", C::Cosmetic, "Resume recording from the current practice checkpoint.");
     add(W::Replay, "clickbot", "Clickbot", C::None, "Click / release sounds synced to macro inputs.", {optF("volume", "Volume", 0.8f, 0.f, 1.f), optF("variation", "Pitch variation", 0.05f, 0.f, 0.3f)});
     add(W::Replay, "video_rec", "Video Recorder", C::Cosmetic, "Render frames straight into FFmpeg at a locked frame rate.",
         {optC("fps", "Output FPS", 0, {"60", "120", "240"}), optI("bitrate", "Bitrate", 30, 2, 200, "%d Mbps"), optC("codec", "Encoder", 0, {"libx264", "h264_nvenc", "h264_amf"}), optB("audio", "Include audio", true)});
     add(W::Replay, "replay_frame_fixes", "Frame Fixes", C::Cosmetic, "Correct physics drift in macros recorded at other tick rates.");
-    add(W::Replay, "replay_inputs", "Input Display", C::None, "Show recorded inputs on screen.");
+    add(W::Replay, "replay_inputs", "Input Display", C::None, "Show the current input state of both players on screen.", hud(2));
     add(W::Replay, "replay_status", "Replay Status Label", C::None, "Show recording / playback state on screen.", hud(1));
+    add(W::Replay, "click_assist", "Macro Click Assist", C::Gameplay, "Load a macro, then play yourself. A click that lands up to N ticks BEFORE the macro click is held and fired on the exact tick. Late clicks cannot be corrected.", {optI("window", "Window", 4, 1, 20, "%d ticks")});
 
     // ===== Universal ==============================================================================
     add(W::Universal, "low_volume", "Allow Low Volume", C::None, "Let volume sliders go below the normal minimum.");
@@ -239,6 +240,10 @@ void Registry::build() {
               "smart_checkpoint", "auto_slowdown", "input_debounce", "quick_restart", "rgb_icons",
               "free_camera", "death_heatmap", "velocity_trail", "click_pulse", "stream_mode", "deco_strip",
               "backup_manager", "mute_unfocused", "unfocused_fps", "auto_save"});
+
+    markBeta({"replay_record", "replay_play", "replay_append", "clickbot", "humanizer", "ghost_race", "click_assist",
+              "replay_status", "replay_inputs", "frame_stepper", "startpos_switcher", "solid_wave", "no_wave_pulse",
+              "hide_player", "unlock_shop", "text_length", "hide_editor_ui", "session_stats", "profiles"});
 
     markBeta({"fps_bypass", "unlock_all", "practice_music", "auto_safe", "force_safe", "instant_restart",
               "noclip", "noclip_tint", "noclip_limit", "speedhack", "speed_pitch", "jump_hack", "instant_complete",

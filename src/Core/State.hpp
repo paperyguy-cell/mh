@@ -38,6 +38,7 @@ struct RunState {
     std::deque<double> clickTimes; // steady-clock seconds of recent clicks (for CPS)
     float pulse = 0.f;             // click-reactive pulse, 1 -> 0
     bool  paused = false;
+    std::string spText;            // StartPos switcher label, empty = hidden
     float accuracy() const { return frames ? 100.f * (1.f - float(hitFrames) / float(frames)) : 100.f; }
 };
 inline RunState run;
@@ -59,5 +60,7 @@ bool  blockSaves();
 // ---- UI extension point -------------------------------------------------------------------------
 using ExtraDraw = std::function<void()>;
 void addWindowExtra(Win w, ExtraDraw draw);
+// Drawn every frame (menu open or not): for always-on ImGui overlays such as the stats panel.
+void addOverlayDraw(ExtraDraw draw);
 
 } // namespace mh

@@ -14,6 +14,8 @@ class $modify(MHPlayerHacks, PlayLayer) {
     struct Fields {
         float cpTimer = 0.f, lastCpX = 0.f, clickTimer = 0.f;
         bool clickDown = false, practiceDone = false;
+        std::vector<StartPosObject*> sp;
+        int spIdx = 0; // 0 = no StartPos, 1..N = selected StartPos
     };
 
     void killPlayer() {
@@ -94,6 +96,29 @@ class $modify(MHPlayerHacks, PlayLayer) {
             run.frameHit = run.prevHit = false;
             run.flash = 0.f;
         }
+        replay::onReset(this);
+    }
+
+    void setupHasCompleted() {
+        PlayLayer::setupHasCompleted();
+        auto& sp = m_fields->sp;
+        sp.clear();
+        m_fields->spIdx = 0;
+        if (m_objects) {
+            for (auto* obj : CCArrayExt<GameObject*>(m_objects)) {
+                if (obj && obj->m_objectID == 31) sp.push_back(static_cast<StartPosObject*>(obj)); // 31 = StartPos
+            }
+        }
+        std::sort(sp.begin(), sp.end(), [](StartPosObject* a, StartPosObject* b) { return a->getPositionX() < b->getPositionX(); });
+    }
+
+    void cycleStartPos(int dir) {
+        auto& sp = m_fields->sp;
+        if (sp.empty()) return;
+        int n = static_cast<int>(sp.size()) + 1;
+        m_fields->spIdx = ((m_fields->spIdx + dir) % n + n) % n;
+        this->setStartPosObject(m_fields->spIdx == 0 ? nullptr : sp[static_cast<size_t>(m_fields->spIdx - 1)]);
+        this->resetLevel();
     }
 
     void startMusic() {
@@ -114,29 +139,27 @@ class $modify(MHPlayerHacks, PlayLayer) {
         bool smart = MH("smart_checkpoint").enabled, timed = MH("auto_checkpoints").enabled;
         if (!smart && !timed) return;
 
-        auto& f = *m_fields;
-        f.cpTimer += dt;
+        m_fields->cpTimer += dt;
         float x = m_player1->getPositionX();
-        if (x < f.lastCpX) f.lastCpX = x; // respawned or restarted behind the last checkpoint
+        if (x < m_fields->lastCpX) m_fields->lastCpX = x; // respawned or restarted behind the last checkpoint
 
-        bool due = (smart && x - f.lastCpX >= MH("smart_checkpoint").opt("gap")) ||
-                   (timed && f.cpTimer >= MH("auto_checkpoints").opt("secs"));
+        bool due = (smart && x - m_fields->lastCpX >= MH("smart_checkpoint").opt("gap")) ||
+                   (timed && m_fields->cpTimer >= MH("auto_checkpoints").opt("secs"));
         if (due) {
             this->markCheckpoint();
-            f.lastCpX = x;
-            f.cpTimer = 0.f;
+            m_fields->lastCpX = x;
+            m_fields->cpTimer = 0.f;
         }
     }
 
     void autoClick(float dt) {
         if (!MH("auto_clicker").enabled || !m_player1 || m_player1->m_isDead) return;
-        auto& f = *m_fields;
         float half = 0.5f / std::max(1.f, MH("auto_clicker").opt("cps"));
-        f.clickTimer += dt;
-        if (f.clickTimer < half) return;
-        f.clickTimer -= half;
-        f.clickDown = !f.clickDown;
-        if (f.clickDown) m_player1->pushButton(PlayerButton::Jump);
+        m_fields->clickTimer += dt;
+        if (m_fields->clickTimer < half) return;
+        m_fields->clickTimer -= half;
+        m_fields->clickDown = !m_fields->clickDown;
+        if (m_fields->clickDown) m_player1->pushButton(PlayerButton::Jump);
         else m_player1->releaseButton(PlayerButton::Jump);
     }
 
@@ -173,6 +196,15 @@ class $modify(MHPlayerHacks, PlayLayer) {
 
         autoCheckpoint(dt);
         autoClick(dt);
+
+        if (take(hk.spPrev)) cycleStartPos(-1);
+        if (take(hk.spNext)) cycleStartPos(1);
+        if (MH("startpos_switcher").enabled && !m_fields->sp.empty()) {
+            run.spText = fmt::format("< StartPos {}/{} >", m_fields->spIdx, m_fields->sp.size());
+        } else {
+            run.spText.clear();
+        }
+        replay::updateOverlay(this);
 
         updateNoclipTint(this, dt);
         updateCosmetics(this, dt);

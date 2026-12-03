@@ -28,6 +28,17 @@ ExtraList& extras() {
 }
 } // namespace
 
+namespace {
+std::vector<ExtraDraw>& overlays() {
+    static std::vector<ExtraDraw> v;
+    return v;
+}
+} // namespace
+
+void addOverlayDraw(ExtraDraw draw) {
+    overlays().push_back(std::move(draw));
+}
+
 void addWindowExtra(Win w, ExtraDraw draw) {
     extras()[static_cast<size_t>(w)].push_back(std::move(draw));
 }
@@ -573,6 +584,7 @@ void frame() {
     Registry::get().flushIfDirty();
 
     ImGui::GetStyle().Alpha = 1.f;
+    for (auto& overlay : overlays()) overlay();
     if (g_phase <= 0.001f) {
         drawOpenButton();
         return;

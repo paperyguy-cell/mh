@@ -50,6 +50,11 @@ void updateCosmetics(PlayLayer* pl, float dt) {
     auto& vel = MH("velocity_trail");
     auto& pls = MH("click_pulse");
 
+    if (MH("hide_player").enabled) {
+        if (pl->m_player1) pl->m_player1->setVisible(false);
+        if (pl->m_player2) pl->m_player2->setVisible(false);
+    }
+
     run.pulse = std::max(0.f, run.pulse - dt * (pls.enabled ? pls.opt("decay") : 4.f));
     if (!rgb.enabled && !vel.enabled && !pls.enabled) return;
 

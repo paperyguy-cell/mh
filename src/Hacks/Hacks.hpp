@@ -20,4 +20,16 @@ void privacyTick(float dt);                      // Privacy.cpp
 void backupTick(float dt);                       // Backup.cpp
 void autoSaveTick(float dt);
 
+// Replay engine (Replay/Replay.cpp)
+namespace replay {
+bool filterInput(PlayerObject* p, bool down);  // true = swallow this input (playback lockout / click assist deferral)
+void onInput(PlayerObject* p, bool down);      // an input was actually applied (records, clickbot, input display)
+void onReset(PlayLayer* pl);                   // after PlayLayer::resetLevel
+void onTick(PlayLayer* pl);                    // once per physics tick, before player 1 updates
+bool injecting();                              // true while the engine itself is pressing/releasing
+void updateOverlay(PlayLayer* pl);             // ghost sprite
+std::string statusText();
+std::string inputText();
+} // namespace replay
+
 } // namespace mh

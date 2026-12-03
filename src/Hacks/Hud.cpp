@@ -73,12 +73,16 @@ std::string tAttemptTime(PlayLayer*) {
     return fmt::format("Time: {}:{:02}", s / 60, s % 60);
 }
 
+std::string tReplay(PlayLayer*) { return replay::statusText(); }
+std::string tInputs(PlayLayer*) { return replay::inputText(); }
+
 struct LabelDef { char const* id; std::string (*text)(PlayLayer*); };
 const LabelDef kDefs[] = {
     {"lbl_fps", tFps}, {"lbl_cps", tCps}, {"lbl_attempt", tAttempt}, {"lbl_best", tBest},
     {"lbl_noclip", tNoclip}, {"lbl_jumps", tJumps}, {"lbl_session", tSession}, {"lbl_clock", tClock},
     {"lbl_level", tLevel}, {"lbl_progress", tProgress}, {"lbl_deaths", tDeaths},
     {"lbl_run_from", tRunFrom}, {"lbl_attempt_time", tAttemptTime},
+    {"replay_status", tReplay}, {"replay_inputs", tInputs},
 };
 
 } // namespace
@@ -136,6 +140,22 @@ void updateHud(PlayLayer* pl, float) {
         float y = (corner < 2) ? win.height - margin - used[corner] : margin + used[corner];
         node->setPosition({x, y});
         used[corner] += node->getContentSize().height * scale + 2.f;
+    }
+
+    // StartPos switcher label, bottom centre
+    auto* spLabel = static_cast<CCLabelBMFont*>(root->getChildByID("mh-startpos"));
+    if (!run.spText.empty()) {
+        if (!spLabel) {
+            spLabel = CCLabelBMFont::create("", "chatFont.fnt");
+            spLabel->setID("mh-startpos");
+            spLabel->setScale(0.55f);
+            root->addChild(spLabel);
+        }
+        spLabel->setVisible(true);
+        spLabel->setString(run.spText.c_str());
+        spLabel->setPosition({win.width * 0.5f, 16.f});
+    } else if (spLabel) {
+        spLabel->setVisible(false);
     }
 }
 
